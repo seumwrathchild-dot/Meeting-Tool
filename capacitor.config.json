@@ -1,0 +1,10 @@
+{
+  "appId": "com.walmeet.app",
+  "appName": "WALMEET",
+  "webDir": "public",
+  "server": {
+    "url": "https://walmeet.onrender.com",
+    "cleartext": false,
+    "androidScheme": "https"
+  }
+}

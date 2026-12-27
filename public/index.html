@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>WALMEET — Video Meeting, Snapshot & Attendance</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- ========== LOBBY VIEW ========== -->
+  <div id="lobbyView" class="lobby-view">
+    <header class="lobby-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">WALMEET</span>
+          <span class="brand-tag">Free Video Meeting • Snapshot • Attendance</span>
+        </div>
+      </div>
+      <div class="lobby-badges">
+        <span class="pill-badge">💻 Laptop & 📱 Mobile</span>
+        <span class="pill-badge accent">📸 Auto Snapshot</span>
+        <button id="openSettingsLobbyBtn" type="button" class="pill-badge" style="cursor:pointer;" title="Settings">⚙️ Settings</button>
+        <button id="openProfileBtn" type="button" class="profile-header-btn" title="Profile Setup">
+          <img id="headerProfileImg" class="mini-avatar-img hidden" alt="Profile" />
+          <span id="headerProfileInitial" class="mini-avatar-letter">👤</span>
+          <span id="headerProfileLabel">Profile</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="lobby-main">
+      <!-- Camera Preview Card -->
+      <section class="preview-card">
+        <div class="preview-video-wrap">
+          <video id="previewVideo" autoplay muted playsinline></video>
+          <div id="previewAvatarFallback" class="preview-fallback hidden">
+            <div class="avatar-circle lg" id="previewAvatarLetter">W</div>
+            <p id="previewFallbackText">Camera is turned off</p>
+          </div>
+          <div class="preview-overlay-controls">
+            <button id="previewMicBtn" class="icon-btn round active" title="Toggle Microphone">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+            </button>
+            <button id="previewCamBtn" class="icon-btn round active" title="Toggle Camera">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 7l-7 5 7 5V7z"></path>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+              </svg>
+            </button>
+            <button id="previewBlurBtn" class="icon-btn round" title="Toggle Background Blur" style="font-size:0.7rem;font-weight:700;">
+              Blur
+            </button>
+          </div>
+        </div>
+        <div class="preview-notice">
+          <span class="notice-dot"></span>
+          <span>When you join, an <strong>auto snapshot photo</strong> will be captured and your name, mobile number, and join time will be recorded in the <strong>attendance sheet</strong>.</span>
+        </div>
+      </section>
+
+      <!-- Join / Create Card -->
+      <section class="join-card">
+        <h1>Start or Join a Meeting</h1>
+        <p class="subtitle">Connect instantly from any mobile phone, PC, or laptop with no paid subscription.</p>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="userNameInput">Your Name <span class="req">*</span></label>
+            <input id="userNameInput" type="text" placeholder="e.g. Rahim Ahmed" maxlength="60" autocomplete="name" required />
+          </div>
+          <div class="form-group">
+            <label for="userPhoneInput">Mobile Number <span class="req">*</span></label>
+            <input id="userPhoneInput" type="tel" placeholder="e.g. 017XXXXXXXX" maxlength="20" autocomplete="tel" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="roomIdInput">Meeting ID</label>
+          <div class="input-with-btn">
+            <input id="roomIdInput" type="text" placeholder="e.g. MTG-4829" maxlength="20" />
+            <button id="generateRoomBtn" type="button" class="btn-secondary">New ID</button>
+          </div>
+        </div>
+
+        <div class="form-row-check">
+          <label class="checkbox-label">
+            <input id="hostCheckbox" type="checkbox" checked />
+            <span>I want to start / control this meeting as Host</span>
+          </label>
+        </div>
+
+        <div class="join-actions">
+          <button id="joinBtn" class="btn-primary btn-lg">
+            <span>Join Meeting</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+          <button id="openScheduleModalBtn" type="button" class="btn-schedule btn-lg">
+            📅 Schedule a Meeting
+          </button>
+        </div>
+
+        <div class="feature-mini-grid">
+          <div class="mini-feat"><span>🎥</span> HD Video & Audio</div>
+          <div class="mini-feat"><span>🖥️</span> Screen Sharing</div>
+          <div class="mini-feat"><span>📸</span> Auto Join Snapshot</div>
+          <div class="mini-feat"><span>📊</span> CSV/Excel Attendance</div>
+          <div class="mini-feat"><span>💬</span> Live Chat & Reactions</div>
+          <div class="mini-feat"><span>🔴</span> Meeting Recording</div>
+        </div>
+
+        <div id="lobbyError" class="error-banner hidden"></div>
+      </section>
+
+      <!-- Scheduled Meetings Section -->
+      <section class="schedules-section">
+        <div class="schedules-header">
+          <div>
+            <h2>📅 Upcoming Scheduled Meetings</h2>
+            <p class="subtitle-sm">Start a meeting or copy the invitation link with one click.</p>
+          </div>
+          <button id="openScheduleModalBtn2" type="button" class="btn-primary sm">+ New Schedule</button>
+        </div>
+        <div id="schedulesList" class="schedules-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========== MEETING ROOM VIEW ========== -->
+  <div id="meetingView" class="meeting-view hidden">
+    <!-- Top Header -->
+    <header class="meeting-topbar">
+      <div class="topbar-left">
+        <div class="meeting-title-pill">
+          <span class="live-dot"></span>
+          <span id="activeRoomIdDisplay" class="mono">MTG-0000</span>
+          <button id="copyInviteBtn" class="tiny-btn" title="Copy meeting invite link">Copy Link</button>
+        </div>
+        <span id="meetingTimer" class="timer-pill mono" title="Elapsed Meeting Time">⏱ 00:00</span>
+        <span id="meetingRemainingTimer" class="timer-pill remaining mono" title="Remaining Meeting Time (click to change duration)" style="cursor:pointer;">⏳ 60:00 left</span>
+        <span id="recordingBadge" class="rec-badge hidden">● REC</span>
+        <span id="lockBadge" class="lock-badge hidden">🔒 Locked</span>
+      </div>
+      <div class="topbar-right">
+        <button id="openProfileMeetingBtn" class="topbar-btn" title="Profile Photo & Setup">
+          👤 Profile
+        </button>
+        <button id="toggleBlurMeetingBtn" class="topbar-btn" title="Toggle Background Blur">
+          🌫 Blur
+        </button>
+        <button id="openSettingsMeetingBtn" class="topbar-btn" title="Audio, Video & Host Settings">
+          ⚙️ Settings
+        </button>
+        <div class="view-menu-wrap">
+          <button id="toggleViewBtn" class="topbar-btn view-trigger-btn" title="Change Video Layout">
+            <span id="viewModeLabel">⊞ Gallery</span> ▾
+          </button>
+          <div id="viewModeMenu" class="view-mode-menu hidden">
+            <button type="button" class="view-opt" data-view="speaker">
+              <span class="view-check">✓</span><span>Speaker</span><span class="view-ico">▤</span>
+            </button>
+            <button type="button" class="view-opt active" data-view="gallery">
+              <span class="view-check">✓</span><span>Gallery</span><span class="view-ico">⊞</span>
+            </button>
+            <button type="button" class="view-opt" data-view="dynamic">
+              <span class="view-check">✓</span><span>Dynamic gallery</span><span class="view-ico">▥</span>
+            </button>
+            <button type="button" class="view-opt" data-view="multi-speaker">
+              <span class="view-check">✓</span><span>Multi-speaker</span><span class="view-ico">▦</span>
+            </button>
+            <button type="button" class="view-opt" data-view="immersive">
+              <span class="view-check">✓</span><span>Immersive</span><span class="view-ico">🖼</span>
+            </button>
+          </div>
+        </div>
+        <button id="topAttendanceBtn" class="topbar-btn accent-btn" title="Attendance & Snapshots">
+          📸 Attendance (<span id="attendanceCountTop">0</span>)
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <div class="meeting-body">
+      <!-- Video Stage -->
+      <div id="videoStage" class="video-stage grid-mode">
+        <div id="videoGrid" class="video-grid"></div>
+        <!-- Floating Reactions Overlay -->
+        <div id="reactionOverlay" class="reaction-overlay"></div>
+      </div>
+
+      <!-- Right Side Drawer Panel -->
+      <aside id="sidePanel" class="side-panel">
+        <div class="side-panel-header">
+          <div class="panel-tabs">
+            <button class="tab-btn active" data-tab="attendance">Attendance</button>
+            <button class="tab-btn" data-tab="participants">
+              Participants (<span id="participantsCountTab">0</span>)
+            </button>
+            <button class="tab-btn" data-tab="chat">
+              Chat <span id="chatUnreadBadge" class="unread-dot hidden">0</span>
+            </button>
+          </div>
+          <button id="closeSidePanelBtn" class="icon-btn sm" title="Close Panel">✕</button>
+        </div>
+
+        <!-- TAB 1: ATTENDANCE & SNAPSHOTS -->
+        <div id="tab-attendance" class="tab-content active">
+          <div class="attendance-stats">
+            <div class="stat-box">
+              <div class="stat-num" id="statTotal">0</div>
+              <div class="stat-label">Total</div>
+            </div>
+            <div class="stat-box present">
+              <div class="stat-num" id="statPresent">0</div>
+              <div class="stat-label">Present</div>
+            </div>
+            <div class="stat-box left">
+              <div class="stat-num" id="statLeft">0</div>
+              <div class="stat-label">Left</div>
+            </div>
+          </div>
+
+          <div class="attendance-actions">
+            <button id="downloadCsvBtn" class="btn-primary sm">⬇ CSV/Excel Sheet</button>
+            <button id="printReportBtn" class="btn-secondary sm">🖨 Print/PDF</button>
+            <button id="retakeSnapshotBtn" class="btn-secondary sm" title="Capture a new snapshot">📸 Re-Snap</button>
+          </div>
+
+          <div class="sub-toggle">
+            <button id="attListViewBtn" class="sub-toggle-btn active">List</button>
+            <button id="attGalleryViewBtn" class="sub-toggle-btn">Snapshot Gallery</button>
+          </div>
+
+          <div id="attendanceListContainer" class="attendance-list"></div>
+          <div id="snapshotGalleryContainer" class="snapshot-gallery hidden"></div>
+        </div>
+
+        <!-- TAB 2: PARTICIPANTS -->
+        <div id="tab-participants" class="tab-content">
+          <div id="hostControlsBar" class="host-controls hidden" style="flex-wrap:wrap;">
+            <button id="muteAllBtn" class="btn-secondary sm">🔇 Mute All</button>
+            <button id="camOffAllBtn" class="btn-secondary sm">📵 Video Off All</button>
+            <button id="toggleLockBtn" class="btn-secondary sm">🔒 Lock Meeting</button>
+            <button id="toggleWaitingRoomBtn" class="btn-secondary sm">⏳ Waiting Room: OFF</button>
+            <button id="toggleRecordPermBtn" class="btn-secondary sm" title="Control who can record">⏺️ Host Only Record</button>
+          </div>
+          <div id="waitingRoomPanel" class="waiting-room-panel hidden">
+            <div class="waiting-room-head">
+              <span>⏳ Waiting Room (<span id="waitingCount">0</span>)</span>
+              <button id="admitAllBtn" type="button" class="btn-primary sm" style="padding:3px 8px;font-size:0.72rem;">Admit All</button>
+            </div>
+            <div id="waitingRoomList" class="waiting-room-list"></div>
+          </div>
+          <div id="participantsListContainer" class="participants-list"></div>
+        </div>
+
+        <!-- TAB 3: CHAT -->
+        <div id="tab-chat" class="tab-content chat-tab">
+          <div id="chatMessages" class="chat-messages"></div>
+          <form id="chatForm" class="chat-input-bar">
+            <input id="chatInput" type="text" placeholder="Type a message..." maxlength="1000" />
+            <button type="submit" class="btn-primary sm">Send</button>
+          </form>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Zoom-Style Controls Bar -->
+    <footer class="controls-bar">
+      <div class="controls-group">
+        <button id="micBtn" class="ctrl-btn active" title="Microphone">
+          <span class="ctrl-icon">🎤</span>
+          <span class="ctrl-label">Mic</span>
+        </button>
+        <button id="camBtn" class="ctrl-btn active" title="Camera">
+          <span class="ctrl-icon">📹</span>
+          <span class="ctrl-label">Camera</span>
+        </button>
+        <button id="shareBtn" class="ctrl-btn" title="Share Screen">
+          <span class="ctrl-icon">🖥️</span>
+          <span class="ctrl-label">Share</span>
+        </button>
+        <button id="recordBtn" class="ctrl-btn" title="Record Meeting">
+          <span class="ctrl-icon">⏺️</span>
+          <span class="ctrl-label">Record</span>
+        </button>
+        <button id="handBtn" class="ctrl-btn" title="Raise Hand">
+          <span class="ctrl-icon">✋</span>
+          <span class="ctrl-label">Hand</span>
+        </button>
+        <div class="reaction-picker-wrap">
+          <button id="reactionBtn" class="ctrl-btn" title="Reactions">
+            <span class="ctrl-icon">😊</span>
+            <span class="ctrl-label">React</span>
+          </button>
+          <div id="reactionMenu" class="reaction-menu hidden">
+            <button data-emoji="👍">👍</button>
+            <button data-emoji="👏">👏</button>
+            <button data-emoji="❤️">❤️</button>
+            <button data-emoji="😂">😂</button>
+            <button data-emoji="🎉">🎉</button>
+            <button data-emoji="😮">😮</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <button id="participantsBtn" class="ctrl-btn" title="Participants">
+          <span class="ctrl-icon">👥</span>
+          <span class="ctrl-label">Users (<span id="participantsCountBar">0</span>)</span>
+        </button>
+        <button id="chatBtn" class="ctrl-btn" title="Chat">
+          <span class="ctrl-icon">💬</span>
+          <span class="ctrl-label">Chat</span>
+        </button>
+        <button id="attendanceBtn" class="ctrl-btn active-accent" title="Attendance & Snapshots">
+          <span class="ctrl-icon">📊</span>
+          <span class="ctrl-label">Sheet</span>
+        </button>
+        <button id="leaveBtn" class="ctrl-btn leave" title="Leave Meeting">
+          <span class="ctrl-icon">📞</span>
+          <span class="ctrl-label">Leave</span>
+        </button>
+        <button id="endMeetingBtn" class="ctrl-btn end-all hidden" title="End Meeting for Everyone (Host Only)">
+          <span class="ctrl-icon">⛔</span>
+          <span class="ctrl-label">End</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========== WAITING ROOM OVERLAY (FOR PARTICIPANTS) ========== -->
+  <div id="waitingRoomOverlay" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content" style="max-width:440px;text-align:center;padding:28px;">
+      <div style="font-size:3rem;margin-bottom:10px;">⏳</div>
+      <h2 class="modal-title">Waiting Room</h2>
+      <p id="waitingOverlayText" style="color:#cbd5e1;font-size:0.92rem;line-height:1.5;margin:10px 0 20px;">
+        Please wait. The Host will admit you to the meeting shortly.
+      </p>
+      <button id="cancelWaitingBtn" type="button" class="btn-secondary">Cancel & Go Back</button>
+    </div>
+  </div>
+
+  <!-- ========== SETTINGS MODAL ========== -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content schedule-modal-box">
+      <button id="closeSettingsModal" class="modal-close">✕</button>
+      <h2 class="modal-title">⚙️ Audio, Video & Meeting Settings</h2>
+      <p class="modal-subtitle">Select and test your microphone, speaker, and camera devices.</p>
+
+      <div class="form-group">
+        <label for="micDeviceSelect">🎤 Microphone (Audio Input)</label>
+        <select id="micDeviceSelect"></select>
+        <div class="mic-test-wrap">
+          <div class="mic-level-track"><div id="micLevelBar" class="mic-level-bar"></div></div>
+          <span class="mic-test-hint">Speak to test mic level</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="speakerDeviceSelect">🔊 Speaker (Audio Output)</label>
+        <div class="input-with-btn">
+          <select id="speakerDeviceSelect"></select>
+          <button id="testSpeakerBtn" type="button" class="btn-secondary sm">🔊 Test</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="camDeviceSelect">📹 Camera (Video Input)</label>
+        <select id="camDeviceSelect"></select>
+      </div>
+
+      <div class="form-row-check" style="display:flex;flex-direction:column;gap:8px;">
+        <label class="checkbox-label">
+          <input id="mirrorVideoCheckbox" type="checkbox" checked />
+          <span>Mirror my video preview</span>
+        </label>
+        <div class="form-group" style="margin:4px 0 0;">
+          <label for="bgEffectSelect">🌫 Virtual Background (Sent to Everyone)</label>
+          <div class="input-with-btn" style="flex-wrap:wrap;">
+            <select id="bgEffectSelect" style="flex:1;min-width:140px;">
+              <option value="none">None (Normal Camera)</option>
+              <option value="blur">Blur Background (AI)</option>
+              <option value="preset-office">Preset: Modern Blue Studio</option>
+              <option value="preset-dark">Preset: Executive Dark</option>
+              <option value="custom">Custom Uploaded Image</option>
+            </select>
+            <label for="bgImageInput" class="btn-secondary sm" style="cursor:pointer;display:inline-flex;align-items:center;">
+              🖼 Upload BG
+            </label>
+            <input id="bgImageInput" type="file" accept="image/*" class="hidden" />
+          </div>
+          <div id="bgPreviewHint" style="font-size:0.72rem;color:#94a3b8;margin-top:4px;">Uses AI segmentation to keep your face sharp while blurring or replacing the background.</div>
+        </div>
+      </div>
+
+      <div id="settingsHostSection" class="form-row-check" style="padding:10px;background:rgba(37,99,235,0.12);border-radius:10px;border:1px solid rgba(59,130,246,0.3);display:flex;flex-direction:column;gap:8px;">
+        <label class="checkbox-label">
+          <input id="allowParticipantRecordCheckbox" type="checkbox" />
+          <span>Allow participants to record (when unchecked, <strong>Host only</strong> can record)</span>
+        </label>
+        <label class="checkbox-label">
+          <input id="allowParticipantShareCheckbox" type="checkbox" />
+          <span>Allow participants to share screen (when unchecked, <strong>Host only</strong> or permission required)</span>
+        </label>
+        <label class="checkbox-label">
+          <input id="allowParticipantDownloadCheckbox" type="checkbox" />
+          <span>Allow participants to download PDF/Excel Attendance (when unchecked, <strong>Host only</strong>)</span>
+        </label>
+        <label class="checkbox-label">
+          <input id="waitingRoomSettingsCheckbox" type="checkbox" />
+          <span>⏳ <strong>Enable Waiting Room</strong> (require Host approval to join)</span>
+        </label>
+      </div>
+
+      <div class="update-box" style="margin-top:10px;padding:10px;background:rgba(15,23,42,0.7);border-radius:10px;border:1px solid var(--border);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:0.82rem;color:#cbd5e1;"><strong>Software Update (GitHub)</strong> • <span id="appVersionBadge">v1.0.3</span></span>
+          <div style="display:flex;gap:6px;">
+            <button id="checkUpdateBtn" type="button" class="btn-secondary sm">🔄 Check Update</button>
+            <button id="applyUpdateBtn" type="button" class="btn-primary sm hidden">↻ Update Now</button>
+          </div>
+        </div>
+        <div id="updateStatusText" style="font-size:0.74rem;color:#94a3b8;margin-top:6px;">Check GitHub for the latest version anytime.</div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="refreshDevicesBtn" type="button" class="btn-secondary sm">↻ Refresh Devices</button>
+        <button id="doneSettingsBtn" type="button" class="btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== PROFILE SETUP MODAL ========== -->
+  <div id="profileModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content schedule-modal-box">
+      <button id="closeProfileModal" class="modal-close">✕</button>
+      <h2 class="modal-title">👤 Profile Setup</h2>
+      <p class="modal-subtitle">Set your display name, photo, and title for meetings and schedules.</p>
+
+      <form id="profileForm" class="schedule-form">
+        <div class="profile-photo-row">
+          <div class="profile-avatar-preview">
+            <img id="profilePhotoPreview" class="hidden" alt="Profile Preview" />
+            <span id="profilePhotoInitial">W</span>
+          </div>
+          <div class="profile-photo-actions">
+            <label for="profilePhotoInput" class="btn-secondary sm" style="cursor:pointer;display:inline-block;">
+              📷 Upload Photo
+            </label>
+            <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" />
+            <button id="removeProfilePhotoBtn" type="button" class="btn-danger-sm">Remove Photo</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="profileNameInput">Full Name <span class="req">*</span></label>
+          <input id="profileNameInput" type="text" placeholder="e.g. Shariful Islam" maxlength="60" required />
+        </div>
+
+        <div class="form-group">
+          <label for="profileTitleInput">Designation / Role (Optional)</label>
+          <input id="profileTitleInput" type="text" placeholder="e.g. Service Operation Manager" maxlength="80" />
+        </div>
+
+        <div class="form-group">
+          <label for="profileContactInput">Mobile / Email (Optional)</label>
+          <input id="profileContactInput" type="text" placeholder="e.g. 017XXXXXXXX or name@email.com" maxlength="100" />
+        </div>
+
+        <div class="modal-actions">
+          <button id="cancelProfileBtn" type="button" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">💾 Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== SCHEDULE MEETING MODAL ========== -->
+  <div id="scheduleModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content schedule-modal-box">
+      <button id="closeScheduleModal" class="modal-close">✕</button>
+      <h2 class="modal-title">📅 Schedule a New Meeting</h2>
+      <p class="modal-subtitle">Set a date and time, save, and share the meeting link with participants.</p>
+
+      <form id="scheduleForm" class="schedule-form">
+        <div class="form-group">
+          <label for="schTitle">Meeting Topic <span class="req">*</span></label>
+          <input id="schTitle" type="text" placeholder="e.g. Monthly Team Meeting" maxlength="120" required />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="schDateTime">Date & Time <span class="req">*</span></label>
+            <input id="schDateTime" type="datetime-local" required />
+          </div>
+          <div class="form-group">
+            <label for="schDuration">Duration</label>
+            <select id="schDuration">
+              <option value="0" selected>∞ Unlimited</option>
+              <option value="30">30 Minutes</option>
+              <option value="45">45 Minutes</option>
+              <option value="60">1 Hour</option>
+              <option value="90">1 Hour 30 Minutes</option>
+              <option value="120">2 Hours</option>
+              <option value="180">3 Hours</option>
+              <option value="360">6 Hours</option>
+              <option value="720">12 Hours</option>
+              <option value="1440">24 Hours</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="schRoomId">Meeting ID</label>
+            <div class="input-with-btn">
+              <input id="schRoomId" type="text" maxlength="20" required />
+              <button id="schGenIdBtn" type="button" class="btn-secondary sm">New</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="schHostName">Host Name</label>
+            <input id="schHostName" type="text" placeholder="Your Name" maxlength="60" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="schAgenda">Agenda / Notes (Optional)</label>
+          <textarea id="schAgenda" rows="2" placeholder="Brief meeting description..." maxlength="500"></textarea>
+        </div>
+
+        <div id="schError" class="error-banner hidden"></div>
+
+        <div class="modal-actions">
+          <button id="cancelScheduleBtn" type="button" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">💾 Save Schedule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== SNAPSHOT LIGHTBOX MODAL ========== -->
+  <div id="snapshotModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button id="closeSnapshotModal" class="modal-close">✕</button>
+      <img id="modalSnapshotImg" src="" alt="Participant Snapshot" />
+      <div class="modal-meta">
+        <div>
+          <h3 id="modalSnapshotName">Name</h3>
+          <p id="modalSnapshotTime">Join time</p>
+        </div>
+        <a id="downloadSnapshotLink" class="btn-primary sm" download="snapshot.jpg">⬇ Download</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Hidden canvas for snapshots -->
+  <canvas id="snapshotCanvas" width="640" height="480" class="hidden"></canvas>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
+  <script src="/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

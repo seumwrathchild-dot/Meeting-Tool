@@ -1,0 +1,4 @@
+# Replace YOUR_DOMAIN.com with your domain pointing to this VPS IP
+livekit.YOUR_DOMAIN.com {
+    reverse_proxy 127.0.0.1:7880
+}

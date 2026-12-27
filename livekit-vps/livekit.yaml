@@ -1,0 +1,30 @@
+# LiveKit SFU Configuration — Tuned for 100–200 Concurrent Participants
+port: 7880
+
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 60000
+  use_external_ip: true
+
+redis:
+  address: 127.0.0.1:6379
+
+# Replace with your own strong generated API key & secret (setup.sh does this automatically)
+keys:
+  WALMEET_KEY: REPLACE_WITH_YOUR_32_CHAR_SECRET
+
+room:
+  auto_create: true
+  empty_timeout: 300
+  max_participants: 250
+
+turn:
+  enabled: true
+  domain: turn.YOUR_DOMAIN.com
+  tls_port: 5349
+  udp_port: 3478
+  external_tls: false
+
+logging:
+  level: info
